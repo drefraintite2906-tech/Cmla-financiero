@@ -1,6 +1,6 @@
 -- Simulación mínima de Supabase para validar el esquema en un PostgreSQL local desechable.
 create schema if not exists auth;
-create table auth.users (id uuid primary key);
+create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}'::jsonb);
 create or replace function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;

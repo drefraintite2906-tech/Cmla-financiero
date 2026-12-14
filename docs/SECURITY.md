@@ -30,9 +30,11 @@
 | Resolver correcciones | ➖ | ✅ | ➖ | ➖ |
 | Ver auditoría | ➖ | ✅ | 👁 | ✅ |
 | Gestionar catálogos (servicios, tarifas, rubros, cuentas) | ➖ | ✅ | ➖ | ✅ |
-| Gestionar usuarios, roles y permisos | ➖ | ➖ | ➖ | ✅ |
+| Aprobar usuarios y asignar roles | ➖ | ➖ | ✅ | ✅ |
 
 **Confirmado (14-dic-2026):** servicios y tarifas los mantienen Administración y el administrador del sistema.
+
+**Decisión del 14-dic-2026:** Gerencia administra el acceso. Toda persona que se registra queda pendiente y sin rol; Gerencia la aprueba y le asigna el rol desde la pantalla *Usuarios y accesos*. Gerencia no puede quitarse su propio rol ni desactivarse. Los roles retirados quedan con fecha (no se borran).
 
 Un usuario puede tener más de un rol (por ejemplo, el Dr. Efraín como Gerencia + Admin. del sistema).
 

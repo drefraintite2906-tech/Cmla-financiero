@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+/* Identidad CMLA: azul institucional tomado del logo (#0D448F), blanco y gris claro. */
+@theme {
+  --color-brand: #0d448f;
+  --color-brand-dark: #0a3570;
+  --color-brand-light: #e7eef8;
+  --color-panel: #f7f8fa;
+  --color-line: #e5e7eb;
+  --color-positivo: #15803d;
+  --color-negativo: #b91c1c;
+  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: #ffffff;
+  color: #111827;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}

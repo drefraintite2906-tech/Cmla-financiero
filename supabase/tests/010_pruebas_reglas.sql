@@ -22,12 +22,12 @@ end $$;
 set client_min_messages = notice;
 
 -- ---------- Usuarios de prueba
-insert into auth.users values
- ('00000000-0000-0000-0000-0000000000a1'),('00000000-0000-0000-0000-0000000000a2'),('00000000-0000-0000-0000-0000000000a3');
-insert into users(id, full_name, email) values
- ('00000000-0000-0000-0000-0000000000a1','Prueba Administración','adm@test.local'),
- ('00000000-0000-0000-0000-0000000000a2','Prueba Recepción','rec@test.local'),
- ('00000000-0000-0000-0000-0000000000a3','Prueba Gerencia','ger@test.local');
+insert into auth.users(id, email, raw_user_meta_data) values
+ ('00000000-0000-0000-0000-0000000000a1','adm@test.local','{"full_name":"Prueba Administración"}'),
+ ('00000000-0000-0000-0000-0000000000a2','rec@test.local','{"full_name":"Prueba Recepción"}'),
+ ('00000000-0000-0000-0000-0000000000a3','ger@test.local','{"full_name":"Prueba Gerencia"}');
+select pg_temp.ok((select count(*) = 3 and bool_and(not active) from users), 'Usuario nuevo queda inactivo y sin rol (pendiente de aprobación)');
+update users set active = true;
 insert into user_roles(user_id, role_id)
 select '00000000-0000-0000-0000-0000000000a1'::uuid, id from roles where code='administracion' union all
 select '00000000-0000-0000-0000-0000000000a2'::uuid, id from roles where code='recepcion' union all
@@ -209,5 +209,31 @@ select pg_temp.ok((select count(*) > 0 from production_details), 'Gerencia consu
 select pg_temp.must_fail($q$insert into production_records(attended_on, professional_id, specialty_id, payer_id)
   values (current_date, '00000000-0000-0000-0000-0000000000b1', 1, 1)$q$,
   'Gerencia no altera registros operativos');
+-- ---------- 11. Gerencia administra el acceso (0004)
 reset role;
+insert into auth.users(id, email) values ('00000000-0000-0000-0000-0000000000a4','nueva@test.local');
+set role authenticated;
+select pg_temp.ok((select not active from users where id='00000000-0000-0000-0000-0000000000a4'), 'Nueva recepcionista queda pendiente');
+select pg_temp.ok((select count(*) = 4 from public.admin_listar_usuarios()), 'Gerencia ve la lista de usuarios');
+select public.admin_set_activo('00000000-0000-0000-0000-0000000000a4', true);
+select public.admin_set_rol('00000000-0000-0000-0000-0000000000a4', 'recepcion', true);
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a4', false);
+select pg_temp.ok((select 'produccion.registrar' = any(permisos) and roles = '{recepcion}' from public.mi_perfil()),
+                  'La recepcionista aprobada por Gerencia ya tiene permisos de recepción');
+select pg_temp.must_fail($q$select public.admin_set_rol('00000000-0000-0000-0000-0000000000a4', 'gerencia', true)$q$,
+  'Recepción no puede darse más permisos');
+select pg_temp.ok((select count(*) = 0 from public.admin_listar_usuarios()), 'Recepción no ve la lista de usuarios');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a3', false);
+select pg_temp.must_fail($q$select public.admin_set_rol('00000000-0000-0000-0000-0000000000a3', 'gerencia', false)$q$,
+  'Gerencia no puede quitarse su propio rol');
+select pg_temp.must_fail($q$select public.admin_set_activo('00000000-0000-0000-0000-0000000000a3', false)$q$,
+  'Gerencia no puede desactivarse a sí misma');
+select public.admin_set_rol('00000000-0000-0000-0000-0000000000a4', 'recepcion', false);
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a4', false);
+select pg_temp.ok((select cardinality(permisos) = 0 from public.mi_perfil()), 'Al retirar el rol, pierde los permisos');
+select pg_temp.ok((select count(*) = 0 from public.produccion_operativa()), 'Sin rol no ve producción');
+reset role;
+select pg_temp.ok((select revoked_at is not null from user_roles ur join roles r on r.id = ur.role_id
+                    where ur.user_id='00000000-0000-0000-0000-0000000000a4' and r.code='recepcion'),
+                  'El retiro del rol queda registrado (no se borra)');
 \echo '==== TODAS LAS PRUEBAS DEL ESQUEMA PASARON ===='

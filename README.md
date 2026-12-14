@@ -28,6 +28,20 @@
 - `supabase/tests/`: simulación mínima de Supabase y pruebas de reglas con datos ficticios
 - `scripts/validar_db.sh`: recrea una base local y ejecuta todo
 
+## Aplicación (Fase 2, en curso)
+
+Next.js 16 + Supabase. Pantallas: inicio de sesión / solicitud de acceso, "pendiente de aprobación", inicio y *Usuarios y accesos* (Gerencia aprueba y asigna roles).
+
+```bash
+cp .env.example .env.local   # completar con la URL y la clave publicable de Supabase
+npm install
+npm run dev                  # http://localhost:3000
+npm test                     # pruebas unitarias (Vitest)
+npm run build
+```
+
+Base de datos de pruebas: proyecto Supabase `cmla-dev` (migraciones 0001 a 0004 aplicadas).
+
 ## Siguiente fase
 
 Fase 2 (usuarios y permisos): pendiente de cuenta de Supabase y repositorio de GitHub.
