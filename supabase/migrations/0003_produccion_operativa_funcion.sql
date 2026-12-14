@@ -1,7 +1,13 @@
 -- Reemplaza la vista v_produccion_operativa (Supabase la marcaba como SECURITY DEFINER VIEW, crítico)
 -- por una función que verifica el permiso del usuario. Aplicada en cmla-dev el 14-dic-2026.
--- La vista se creaba en 0001 en versiones anteriores; ya no existe en 0001.
-drop view if exists v_produccion_operativa;
+-- En cmla-dev la vista se conservó, sujeta a RLS (security_invoker), para no borrar objetos.
+-- En una base nueva la vista ya no se crea en 0001, por eso el bloque condicional.
+do $$ begin
+  if exists (select 1 from pg_views where schemaname = 'public' and viewname = 'v_produccion_operativa') then
+    execute 'alter view v_produccion_operativa set (security_invoker = true)';
+    execute 'comment on view v_produccion_operativa is ''Obsoleta: usar public.produccion_operativa(). Sujeta a RLS del usuario.''';
+  end if;
+end $$;
 
 -- Producción para operación diaria (recepción): sin participación, honorarios ni costos.
 -- Función con permisos del propietario, que verifica el permiso del usuario antes de devolver datos.
