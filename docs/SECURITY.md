@@ -36,6 +36,8 @@
 
 **Decisión del 14-dic-2026:** Gerencia administra el acceso. Toda persona que se registra queda pendiente y sin rol; Gerencia la aprueba y le asigna el rol desde la pantalla *Usuarios y accesos*. Gerencia no puede quitarse su propio rol ni desactivarse. Los roles retirados quedan con fecha (no se borran).
 
+**Decisión del 14-dic-2026 (migración 0005):** mientras la aplicación funciona solo con Gerencia, Gerencia también tiene `honorarios.gestionar` y `catalogos.gestionar` para registrar profesionales y crear centros de producción. Cada profesional queda asignado a uno o varios centros (`professional_centers`); las asignaciones y los profesionales se desactivan, no se borran.
+
 Un usuario puede tener más de un rol (por ejemplo, el Dr. Efraín como Gerencia + Admin. del sistema).
 
 ## 2. Cómo se aplica

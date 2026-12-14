@@ -7,6 +7,7 @@ describe("navegación por permisos", () => {
   it("sin permisos no hay menú", () => expect(menuPara([])).toEqual([]));
   it("Gerencia (usuarios.gestionar) ve Usuarios y accesos", () => {
     expect(menuPara(["finanzas.ver", "usuarios.gestionar"]).map((i) => i.href)).toEqual(["/", "/usuarios"]);
+    expect(menuPara(["honorarios.ver", "usuarios.gestionar"]).map((i) => i.href)).toEqual(["/", "/profesionales", "/usuarios"]);
   });
   it("Recepción no ve Usuarios y accesos", () => {
     expect(menuPara(["produccion.registrar", "cobros.registrar"]).map((i) => i.href)).toEqual(["/"]);

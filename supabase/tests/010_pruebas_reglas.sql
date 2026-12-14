@@ -236,4 +236,32 @@ reset role;
 select pg_temp.ok((select revoked_at is not null from user_roles ur join roles r on r.id = ur.role_id
                     where ur.user_id='00000000-0000-0000-0000-0000000000a4' and r.code='recepcion'),
                   'El retiro del rol queda registrado (no se borra)');
+-- ---------- 12. Profesionales por centro de producción (0005)
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a3', false); -- gerencia
+select pg_temp.ok(public.crear_centro('Cardiología', 'medica') is not null, 'Gerencia crea un centro nuevo');
+select pg_temp.ok((select code = 'CARD' from specialties where name = 'Cardiología'), 'El código del centro se genera solo');
+select pg_temp.must_fail($q$select public.crear_centro('cardiología', 'medica')$q$, 'No se repite el nombre de un centro');
+create temp table _p as select public.guardar_profesional(null, 'Dra. Prueba Centros', '8-111-222', null,
+  'odontologo', 'servicios_profesionales', current_date,
+  (select id from specialties where code='ODO'), array[(select id from specialties where code='ORTO')]) as id;
+select pg_temp.ok((select count(*) = 2 from professional_centers where professional_id = (select id from _p) and active),
+  'El profesional queda en su centro principal y en el adicional');
+select public.guardar_profesional((select id from _p), 'Dra. Prueba Centros', '8-111-222', null,
+  'odontologo', 'servicios_profesionales', null, (select id from specialties where code='ODO'), '{}');
+select pg_temp.ok((select count(*) = 1 from professional_centers where professional_id = (select id from _p) and active),
+  'Al quitar un centro, la asignación se desactiva');
+select pg_temp.ok((select count(*) = 2 from professional_centers where professional_id = (select id from _p)),
+  'La asignación quitada no se borra');
+select public.cambiar_estado_profesional((select id from _p), false);
+select pg_temp.ok((select not active and left_on is not null from professionals where id = (select id from _p)),
+  'Retirar un profesional lo desactiva con fecha de salida');
+select pg_temp.must_fail($q$delete from professional_centers$q$, 'No se pueden borrar asignaciones');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a2', false); -- recepción
+select pg_temp.must_fail($q$select public.crear_centro('Neumología', 'medica')$q$, 'Recepción no crea centros');
+select pg_temp.must_fail($q$select public.guardar_profesional(null, 'Dr. No Autorizado', null, null, 'otro',
+  'planilla', null, 1, '{}')$q$, 'Recepción no registra profesionales');
+reset role;
+select pg_temp.ok((select count(*) > 0 from audit_logs where table_name = 'professional_centers'),
+  'Los cambios de centros quedan en la auditoría');
 \echo '==== TODAS LAS PRUEBAS DEL ESQUEMA PASARON ===='

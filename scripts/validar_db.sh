@@ -10,6 +10,7 @@ for f in "$ROOT/supabase/tests/000_stub_supabase.sql" \
          "$ROOT/supabase/migrations/0002_catalogos_iniciales.sql" \
          "$ROOT/supabase/migrations/0003_produccion_operativa_funcion.sql" \
          "$ROOT/supabase/migrations/0004_gerencia_gestiona_usuarios.sql" \
+         "$ROOT/supabase/migrations/0005_profesionales_por_centro.sql" \
          "$ROOT/supabase/tests/010_pruebas_reglas.sql"; do
   psql -d "$DB" -v ON_ERROR_STOP=1 -q -f "$f"
 done

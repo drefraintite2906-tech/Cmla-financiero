@@ -10,6 +10,8 @@ export function menuPara(permisos: readonly string[]): ItemMenu[] {
   const p = new Set(permisos);
   const items: ItemMenu[] = [];
   if (p.size > 0) items.push({ href: "/", etiqueta: "Inicio", descripcion: "Resumen" });
+  if (p.has("honorarios.ver"))
+    items.push({ href: "/profesionales", etiqueta: "Profesionales y centros", descripcion: "Profesionales por centro de producción" });
   if (p.has("usuarios.gestionar"))
     items.push({ href: "/usuarios", etiqueta: "Usuarios y accesos", descripcion: "Aprobar y asignar roles" });
   return items;
