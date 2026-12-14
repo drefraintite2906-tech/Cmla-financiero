@@ -2,9 +2,9 @@
 -- CENTRO MÉDICO LOS ANDES — Sistema de Gestión Financiera
 -- Esquema de base de datos — FASE 1 (DISEÑO)
 --
--- ESTADO: DISEÑADO y VALIDADO en una base PostgreSQL 16 local y desechable.
---         NO se ha ejecutado en Supabase ni en ninguna infraestructura real.
---         Ejecutarlo en Supabase requiere autorización expresa de la gerencia.
+-- ESTADO: VALIDADO en PostgreSQL 16 local (36/36 pruebas) y APLICADO el 14-dic-2026 en el
+--         proyecto Supabase de PRUEBAS cmla-dev (autorizado por el Dr. Efraín).
+--         NO aplicado en producción.
 --
 -- Convenciones:
 --   * Montos: NUMERIC(14,2). Porcentajes: NUMERIC(5,2). Cantidades: NUMERIC(10,2).
@@ -13,10 +13,12 @@
 --   * Los valores calculados se congelan ("snapshot") al momento del registro.
 -- =============================================================================
 
-create extension if not exists btree_gist;
-create extension if not exists pgcrypto;
+create schema if not exists extensions;
+create extension if not exists btree_gist with schema extensions;
+create extension if not exists pgcrypto with schema extensions;
 
 create schema if not exists app;   -- funciones internas (no expuestas por la API)
+grant usage on schema app to authenticated;
 
 -- -----------------------------------------------------------------------------
 -- 1. TIPOS ENUMERADOS
@@ -716,21 +718,21 @@ create trigger payment_allocation_check
 
 -- No se borra nada: los registros se anulan.
 create or replace function app.trg_block_delete()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = '' as $$
 begin
   raise exception 'No se permite borrar registros de %. Use la anulación con motivo.', tg_table_name;
 end $$;
 
 -- El libro de movimientos y la auditoría son de solo inserción.
 create or replace function app.trg_append_only()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = '' as $$
 begin
   raise exception 'La tabla % es de solo inserción. Corrija con un movimiento de reverso.', tg_table_name;
 end $$;
 
 -- Los campos económicos de un servicio registrado no se editan: se anula y se registra de nuevo.
 create or replace function app.trg_production_detail_immutable()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = '' as $$
 begin
   if (new.quantity, new.unit_price, new.discount_amount, new.service_id, new.production_record_id,
       new.professional_amount, new.clinic_amount)
@@ -871,18 +873,6 @@ select 'honorario', s.id, pr.full_name, s.period_to, s.period_to, s.net_payable,
   left join (select settlement_id, sum(amount) paid from outgoing_payments
               where status = 'activo' and settlement_id is not null group by 1) op on op.settlement_id = s.id
  where s.status in ('aprobada','pagada_parcial') and s.net_payable - coalesce(op.paid, 0) > 0;
-
--- Producción para operación diaria (recepción): sin participación, honorarios ni costos.
--- Vista con permisos del propietario (no security_invoker) y filtro explícito de permiso.
-create view v_produccion_operativa as
-select d.id as production_detail_id, r.id as production_record_id, r.attended_on, r.professional_id,
-       r.specialty_id, r.patient_id, r.payer_id, d.service_id, d.quantity, d.unit_price,
-       d.discount_amount, d.net_amount, r.created_by
-  from production_details d
-  join production_records r on r.id = d.production_record_id
- where d.status = 'activo' and r.status = 'activo'
-   and app.has_permission('produccion.ver')
-   and (app.has_permission('cobros.ver_todos') or r.attended_on >= current_date - 30);
 
 -- Saldo de cada cuenta según el libro.
 create view v_account_balances with (security_invoker = true) as
@@ -1050,3 +1040,11 @@ create policy correction_requests_insert on correction_requests for insert to au
   with check (requested_by = auth.uid());
 create policy correction_requests_resolve on correction_requests for update to authenticated
   using (app.has_permission('correcciones.resolver'));
+
+-- -----------------------------------------------------------------------------
+-- 19. PERMISOS DE EJECUCIÓN
+-- -----------------------------------------------------------------------------
+revoke all on all functions in schema app from public, anon;
+grant execute on all functions in schema app to authenticated;
+-- anon no tiene acceso a ninguna tabla de la aplicación
+revoke all on all tables in schema public from anon;

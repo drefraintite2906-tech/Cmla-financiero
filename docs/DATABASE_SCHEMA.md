@@ -120,7 +120,7 @@ erDiagram
 | Vista | Qué muestra |
 |---|---|
 | `v_production_detail_status` | Por servicio: neto, cobrado, pendiente, estado (pendiente / parcial / cobrado), facturado |
-| `v_produccion_operativa` | Producción para recepción, **sin** honorarios, participación ni costos |
+| `produccion_operativa()` | Producción para recepción, **sin** honorarios, participación ni costos |
 | `accounts_receivable` | Saldos pendientes por pagador, con días de atraso |
 | `accounts_payable` | Proveedores y honorarios aprobados pendientes de pago |
 | `v_account_balances` | Saldo de cada cuenta según el libro |

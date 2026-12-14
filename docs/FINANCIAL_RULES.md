@@ -79,7 +79,7 @@ Producción neta                 1,000
 | 4 | No duplicar ingresos ni egresos | Comprobante único, referencia electrónica única, factura de proveedor única, un movimiento de libro por origen ✓ |
 | 5 | No mezclar flujo de caja con utilidad | Resultado por fecha de atención; caja por fecha de cobro; vistas separadas |
 | 6 | No descontar dos veces los honorarios | Honorarios de producción solo en el servicio; los rubros E-HON-* son solo para honorarios ajenos a la producción; el pago de una liquidación salda una cuenta por pagar, no es un gasto nuevo |
-| 7 | Recepción sin acceso a información restringida | RLS + vista `v_produccion_operativa` ✓ |
+| 7 | Recepción sin acceso a información restringida | RLS + función `produccion_operativa()` ✓ |
 | 8 | Auditoría de todo | Trigger en todas las tablas ✓ |
 | 9 | Pruebas de fórmulas | Vitest en Fase 7 + pruebas SQL ✓ |
 | 10 | Documentar todo | Estos documentos, actualizados por fase |

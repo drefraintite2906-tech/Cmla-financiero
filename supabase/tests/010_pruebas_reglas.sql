@@ -201,7 +201,7 @@ select current_date, '00000000-0000-0000-0000-0000000000b1', s.id, 1, '00000000-
   from specialties s where code='ODO';
 select pg_temp.ok(true, 'Recepción sí puede registrar producción');
 select pg_temp.ok((select count(*) = 0 from production_details), 'Recepción no ve honorarios ni participación de cada servicio');
-select pg_temp.ok((select count(*) > 0 from v_produccion_operativa), 'Recepción sí ve la producción operativa (sin montos del profesional)');
+select pg_temp.ok((select count(*) > 0 from public.produccion_operativa()), 'Recepción sí ve la producción operativa (sin montos del profesional)');
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a3', false); -- gerencia
 select pg_temp.ok((select count(*) > 0 from expenses), 'Gerencia consulta egresos');

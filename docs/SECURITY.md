@@ -42,7 +42,7 @@ Un usuario puede tener más de un rol (por ejemplo, el Dr. Efraín como Gerencia
 2. **RLS en todas las tablas.** Sin política = sin acceso. Cada política consulta `app.has_permission('codigo')`.
 3. **Validación en el servidor** con Zod en cada acción, además de la BD. La interfaz oculta lo que no corresponde, pero la seguridad real está en el servidor y en la BD.
 4. **La clave `service_role` nunca sale del servidor** y solo se usa en tareas administrativas puntuales (crear usuarios).
-5. **Recepción** ve la producción a través de `v_produccion_operativa`, que no incluye honorarios, porcentajes ni costos (probado).
+5. **Recepción** ve la producción a través de `produccion_operativa()`, que no incluye honorarios, porcentajes ni costos (probado).
 6. **Sesiones:** cierre automático tras 30 minutos de inactividad en equipos compartidos de recepción.
 
 ## 3. Auditoría
